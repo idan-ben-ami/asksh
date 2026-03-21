@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "server",
+  "dolt_database": "asksh",
+  "project_id": "42b9789f-ea37-45c1-8c29-956e1d5b4221"
+}
