@@ -51,10 +51,35 @@ load_context() {
   echo "$ctx"
 }
 
-# --- Get user input ----------------------------------------------------------
+# --- Get user input (ESC or empty Enter to exit) ----------------------------
 
 printf "\033[1;36m❯ \033[0m"
-read -r query
+
+query=""
+while IFS= read -r -s -n 1 char; do
+  if [[ "$char" == $'\e' ]]; then
+    # Distinguish standalone ESC from escape sequences (arrow keys, etc.)
+    if IFS= read -r -s -n 1 -t 0.1 next_char; then
+      # Escape sequence — consume remaining char and ignore
+      [[ "$next_char" == "[" ]] && IFS= read -r -s -n 1 -t 0.1 _
+      continue
+    fi
+    # Standalone ESC — exit
+    exit 0
+  elif [[ -z "$char" ]]; then
+    # Enter key
+    break
+  elif [[ "$char" == $'\x7f' || "$char" == $'\b' ]]; then
+    # Backspace
+    if [[ -n "$query" ]]; then
+      query="${query%?}"
+      printf '\b \b'
+    fi
+  else
+    query+="$char"
+    printf '%s' "$char"
+  fi
+done
 
 if [[ -z "$query" ]]; then
   exit 0
